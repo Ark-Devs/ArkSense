@@ -1,0 +1,11 @@
+/target
+/fanctl/target
+crates/arklight-app/gen
+/dist
+# Made by installer/msi/make_msi.py
+installer/msi/arksense.wxs
+installer/msi/*.msi
+installer/msi/Binary/
+installer/msi/Icon/
+/Binary/
+/Icon/

@@ -1,0 +1,8 @@
+id = "wled-matrix"
+name = "WLED 2D matrix (network)"
+description = "An LED matrix panel run by WLED, used as a screen. Frames go over DDP, the same way ArkSense streams to WLED strips."
+authors = ["Ark-Devs"]
+status = "untested"
+provides = ["display"]
+key_prefix = "wledmx"
+priority = 500

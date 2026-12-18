@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ArkSense</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="titlebar" data-tauri-drag-region>
+      <div class="brand" data-tauri-drag-region><span class="brand-mark" aria-hidden="true"><i class="on"></i><i></i><i class="on"></i><i></i><i class="r"></i><i></i><i class="on"></i><i></i><i class="on"></i></span>arksense</div>
+      <span class="crumb" id="crumb" data-tauri-drag-region></span>
+      <div class="spacer" data-tauri-drag-region></div>
+      <div class="status-pill" id="pill"></div>
+      <div class="winbtns">
+        <button id="wmin" title="Minimise"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+        <button id="wmax" title="Maximise"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+        <button id="wclose" class="close" title="Close"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0 0 10" stroke="currentColor"/></svg></button>
+      </div>
+    </header>
+    <nav class="side" id="side"></nav>
+    <main class="main" id="main"></main>
+  </div>
+  <script src="keys.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

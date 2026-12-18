@@ -1,0 +1,49 @@
+[package]
+name = "arklight-app"
+description = "ArkSense: one light and fan app for the whole PC."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "arksense"
+path = "src/main.rs"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+arklight-core = { path = "../arklight-core" }
+arklight-devices = { path = "../arklight-devices" }
+# Fan control: the existing fanctl crates, used as they are.
+fanctl-core = { path = "../../fanctl/crates/fanctl-core" }
+fanctl-hw = { path = "../../fanctl/crates/fanctl-hw" }
+tauri = { version = "2", features = ["tray-icon"] }
+tauri-plugin-notification = "2"
+tauri-plugin-global-shortcut = "2"
+sha2 = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+cpal = "0.15"
+libloading = "0.8"
+windows-sys = { version = "0.59", features = [
+    "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_System_Memory",
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_System_Performance",
+    "Win32_System_SystemInformation",
+    "Win32_System_JobObjects",
+    "Win32_Networking_WinSock",
+    "Win32_Storage_FileSystem",
+] }

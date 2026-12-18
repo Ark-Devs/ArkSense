@@ -1,0 +1,10 @@
+id = "asus-aura-usb"
+name = "ASUS Aura USB (motherboards)"
+description = "Onboard LEDs and ARGB headers on ROG boards, streamed in direct mode. No admin rights needed."
+authors = ["Ark-Devs"]
+status = "working"
+tested_on = "ROG Maximus XII Extreme (Z490), December 2026"
+provides = ["lights"]
+key_prefix = "aura"
+priority = 10
+usb = ["0b05:18f3", "0b05:1939", "0b05:19af", "0b05:1aa6", "0b05:1bed"]

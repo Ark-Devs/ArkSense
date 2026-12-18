@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ArkSense overlay</title>
+<style>
+  @font-face { font-family: "Space Mono"; src: url("fonts/space-mono-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  @font-face { font-family: "Sora"; src: url("fonts/sora-latin-400-normal.woff2") format("woff2"); font-weight: 400; }
+  html, body { margin: 0; background: transparent; overflow: hidden; user-select: none; }
+  .box { display: inline-block; margin: 6px; padding: 10px 12px; border-radius: 16px; background: rgba(0, 0, 0, 0.72); color: #f4f4f4; font: 12px "Sora", system-ui, sans-serif; min-width: 170px; }
+  .r { display: flex; justify-content: space-between; gap: 18px; line-height: 1.75; }
+  .r span { color: #9b9b9b; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 120px; }
+  .r b { font: 13px "Space Mono", monospace; font-weight: 400; }
+  .r b.hot { color: #e10600; }
+  .none { color: #9b9b9b; }
+</style>
+</head>
+<body>
+<div class="box" id="box"><div class="none">Pick readings in ArkSense, Settings</div></div>
+<script>
+"use strict";
+const invoke = (c, a) => window.__TAURI__.core.invoke(c, a);
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+async function tick() {
+  try {
+    const [cfg, s] = await Promise.all([invoke("get_config"), invoke("sensors_state")]);
+    const ids = cfg.overlay.sensors.length ? cfg.overlay.sensors : s.readings.filter((r) => r.kind === "temperature").slice(0, 4).map((r) => r.id);
+    const limits = Object.fromEntries((cfg.alerts || []).filter((a) => a.enabled).map((a) => [a.sensor, a.above]));
+    const rows = ids.map((id) => {
+      const r = s.readings.find((x) => x.id === id);
+      if (!r) return "";
+      const name = (cfg.sensors[id] && cfg.sensors[id].label) || r.label;
+      const d = Math.abs(r.value) >= 100 || r.unit === "RPM" || r.unit === "MHz" ? 0 : 1;
+      const hot = limits[id] != null && r.value > limits[id];
+      return `<div class="r"><span>${esc(name)}</span><b class="${hot ? "hot" : ""}">${r.value.toFixed(d)} ${esc(r.unit)}</b></div>`;
+    }).join("");
+    document.getElementById("box").innerHTML = rows || '<div class="none">No readings yet</div>';
+  } catch (e) { /* app starting */ }
+  setTimeout(tick, 1000);
+}
+tick();
+</script>
+</body>
+</html>

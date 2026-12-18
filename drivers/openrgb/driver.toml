@@ -1,0 +1,9 @@
+id = "openrgb"
+name = "OpenRGB bridge"
+description = "Every device OpenRGB knows (RAM, GPUs, other boards), through OpenRGB's SDK server."
+authors = ["Ark-Devs"]
+status = "working"
+tested_on = "4 G.Skill Trident Z sticks through OpenRGB 1.1, December 2026"
+provides = ["lights"]
+key_prefix = "openrgb"
+priority = 60

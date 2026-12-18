@@ -1,0 +1,8 @@
+id = "wled"
+name = "WLED (network)"
+description = "Any WLED controller on your network, streamed over DDP. Add it by IP address on the Settings page."
+authors = ["Ark-Devs"]
+status = "untested"
+provides = ["lights"]
+key_prefix = "wled"
+priority = 50

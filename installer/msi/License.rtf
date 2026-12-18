@@ -1,0 +1,15 @@
+{\rtf1\ansi\deff0{\fonttbl{\f0 Segoe UI;}}\fs18
+{\b ArkSense}\par
+ArkSense is free software, licensed under the MIT License. It comes with no warranty.\par
+\par
+{\b What this installer sets up}\par
+- ArkSense itself, in Program Files.\par
+- The WebView2 runtime from Microsoft, if Windows doesn't have it yet (downloaded from Microsoft).\par
+- PawnIO, a signed driver that lets ArkSense read the fan chip and RAM lighting. PawnIO is GPL-2.0 or later with an exception for programs that only use its interface; its fan and SMBus modules are LGPL-2.1.\par
+- OpenRGB 1.1, downloaded from codeberg.org and checked against its published checksum. OpenRGB is GPL-2.0 and runs as its own program.\par
+- A log-on task so ArkSense starts with Windows, with admin rights.\par
+\par
+ArkSense needs admin rights for fan control, CPU temperature and RAM lighting, so Windows asks for permission when you open it by hand.\par
+\par
+Full licence texts and credits are in CREDITS.md and the third-party folder after installing.\par
+}

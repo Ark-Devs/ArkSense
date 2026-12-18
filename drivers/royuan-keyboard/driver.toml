@@ -1,0 +1,10 @@
+id = "royuan-keyboard"
+name = "ROYUAN keyboards (Attack Shark R85 HE)"
+description = "Lighting, top light bar, keymap, macros and Hall effect settings, using the keyboard's own built-in effects."
+authors = ["Ark-Devs"]
+status = "working"
+tested_on = "Attack Shark R85 HE, December 2026"
+provides = ["lights", "keyboard"]
+key_prefix = "kbd"
+priority = 20
+usb = ["3151:5029"]

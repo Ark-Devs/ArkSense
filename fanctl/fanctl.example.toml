@@ -1,0 +1,56 @@
+# fanctl config. Copy to C:\ProgramData\fanctl\fanctl.toml (or pass --config).
+#
+# Channel numbers are the NCT6798D's own channels 1-7, as printed by `fanctl monitor`.
+# Which physical header each one is on (CPU_FAN, CHA_FAN1, AIO_PUMP ...) is NOT
+# published for the Maximus XII Extreme. The names below are guesses based on the
+# Maximus XII Formula. Run `fanctl identify` to find out for sure, fix the names and
+# numbers, then set channels_checked = true. Until then, `fanctl run` only simulates.
+
+# Set to true once you have checked every channel below with `fanctl identify`.
+channels_checked = false
+
+poll_interval_ms = 1000
+
+# Any curve sensor at or above this → every controlled channel to 100%.
+critical_temp_c = 88
+
+# A curve channel whose sensors can't be read for this many polls goes to 100%.
+sensor_fail_ticks = 3
+
+# ---------------------------------------------------------------------------
+# CPU fan header. Guess: channel 2. Driven by the CPU package temperature
+# (read from the CPU itself via the IntelMSR module) or the board's CPU sensor.
+[[channel]]
+index = 2
+name = "CPU_FAN (check with identify)"
+kind = "fan"
+mode = "curve"
+sensors = ["cpu_package", "CPUTIN"]
+#        temp °C, duty %
+curve = [[35, 30], [50, 38], [65, 55], [75, 80], [83, 100]]
+min_duty = 30
+hysteresis_c = 3
+max_step_up = 15
+max_step_down = 3
+
+# ---------------------------------------------------------------------------
+# AIO pump (DeepCool LE720 on AIO_PUMP). Guess: channel 7.
+# Pumps are safest at a constant 100%; the app never lets a pump go below 50%.
+[[channel]]
+index = 7
+name = "AIO_PUMP (check with identify)"
+kind = "pump"
+mode = "fixed"
+fixed_duty = 100
+
+# ---------------------------------------------------------------------------
+# Example chassis fan. Left to the BIOS until you know which channel it is.
+# Change mode to "curve" and the index once identified.
+[[channel]]
+index = 1
+name = "CHA_FAN1? (check with identify)"
+kind = "fan"
+mode = "bios"
+sensors = ["cpu_package", "SYSTIN"]
+curve = [[35, 30], [55, 40], [70, 65], [80, 100]]
+min_duty = 30

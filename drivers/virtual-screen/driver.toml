@@ -1,0 +1,9 @@
+id = "virtual-screen"
+name = "Test screen (on-screen only)"
+description = "A pretend screen that only exists on the Displays page, for trying out layouts and for testing display code without hardware."
+authors = ["Ark-Devs"]
+status = "working"
+tested_on = "No hardware needed"
+provides = ["display"]
+key_prefix = "virtual"
+priority = 900

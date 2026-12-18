@@ -1,0 +1,9 @@
+id = "nzxt-kraken-lcd"
+name = "NZXT Kraken pump screen"
+description = "The round LCD on NZXT Kraken Z3 and Kraken 2023 / Elite pumps."
+authors = ["Ark-Devs"]
+status = "stub"
+stub_reason = "Not driven yet. NZXT hasn't published the screen protocol. The only open description is liquidctl's code, which is GPL-3.0 and can't be copied into this MIT project, and pictures go over a USB bulk endpoint that needs a WinUSB driver on Windows, which stops NZXT CAM from working. Wanted: a clean write-up of the packets (from your own USB captures), then a driver here."
+provides = ["display"]
+key_prefix = "kraken-lcd"
+priority = 510

@@ -1,0 +1,10 @@
+id = "nzxt-rgb-controller"
+name = "NZXT RGB controllers"
+description = "NZXT RGB & Fan Controller, RGB Controller, HUE 2 and Smart Device V2: lighting on every channel. Not fan speed."
+authors = ["Ark-Devs"]
+status = "working"
+tested_on = "NZXT RGB & Fan Controller in an H9 Elite, December 2026"
+provides = ["lights"]
+key_prefix = "nzxt"
+priority = 30
+usb = ["1e71:2009", "1e71:2010", "1e71:200e", "1e71:2011", "1e71:2019", "1e71:2020", "1e71:201f", "1e71:2022", "1e71:2001", "1e71:2002", "1e71:2012", "1e71:2021", "1e71:2006", "1e71:200d", "1e71:200f"]

@@ -1,0 +1,22 @@
+[package]
+name = "fanctl-tray"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "fanctl-tray"
+path = "src/main.rs"
+
+[dependencies]
+anyhow.workspace = true
+fanctl-core = { path = "../fanctl-core" }
+fanctl-hw = { path = "../fanctl-hw" }
+
+[target.'cfg(windows)'.dependencies]
+tray-icon = "0.28"
+windows-sys.workspace = true
+
+[build-dependencies]
+embed-manifest = "1.4"

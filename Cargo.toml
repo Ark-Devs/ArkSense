@@ -1,0 +1,23 @@
+[workspace]
+resolver = "2"
+members = ["crates/arklight-core", "crates/arklight-devices", "crates/arklight-app"]
+# fanctl keeps its own workspace (it also builds a CLI and a tray app).
+exclude = ["fanctl"]
+
+[workspace.package]
+version = "0.7.0"
+edition = "2021"
+license = "MIT"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+log = "0.4"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+opt-level = 3
+strip = true

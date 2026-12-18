@@ -1,0 +1,5 @@
+fanctl is part of ArkSense and is licensed under the MIT License (see ../LICENSE).
+
+The PawnIO driver and its modules (LpcIO.bin, IntelMSR.bin) are not part of
+fanctl. They are separate projects by namazso with their own licenses
+(PawnIO.Modules: LGPL-2.1) and are downloaded separately.

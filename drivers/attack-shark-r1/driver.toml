@@ -1,0 +1,9 @@
+id = "attack-shark-r1"
+name = "Attack Shark R1 mouse"
+description = "DPI stages, polling rate, debounce, sleep, angle snap and ripple control. Settings only, no lighting."
+authors = ["Ark-Devs"]
+status = "untested"
+provides = ["mouse"]
+key_prefix = "sharkmouse"
+priority = 70
+usb = ["1d57:fa60", "1d57:fa61"]
