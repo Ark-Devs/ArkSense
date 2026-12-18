@@ -107,6 +107,10 @@ pub struct DisplayInfo {
     pub status: Status,
     /// Shown under the screen's name, e.g. "WLED 0.15 at 192.168.1.40".
     pub detail: String,
+    /// The screen draws its own text from a label and a value (some LiveDash
+    /// OLEDs); ArkSense calls `push_text` instead of `push`.
+    #[serde(default)]
+    pub text_only: bool,
 }
 
 /// A screen ArkSense can draw on.
@@ -117,6 +121,10 @@ pub trait DisplayDevice: Send {
     fn info(&self) -> DisplayInfo;
     /// Show one frame. `frame` is always `info().width` x `info().height`.
     fn push(&mut self, frame: &Frame) -> Result<()>;
+    /// For `text_only` screens: a short label and a value, drawn by the screen.
+    fn push_text(&mut self, _label: &str, _value: &str) -> Result<()> {
+        Ok(())
+    }
     /// 0..100. Screens without a brightness control get dimmed frames instead.
     fn set_brightness(&mut self, _percent: u8) -> Result<()> {
         Ok(())

@@ -306,6 +306,19 @@ fn display_preview(st: tauri::State<'_, AppState>, key: String) -> Option<serde_
     Some(json!({ "w": f.width, "h": f.height, "rgb": displays::base64(&f.rgb_bytes()) }))
 }
 
+/// Every ASUS USB device with its report descriptor, for adding a LiveDash
+/// driver. Reads only.
+#[tauri::command(async)]
+fn asus_usb_report(st: tauri::State<'_, AppState>) -> String {
+    if st.demo {
+        return "Demo mode: no USB devices are read.".into();
+    }
+    match arklight_devices::hidapi::HidApi::new() {
+        Ok(api) => arklight_devices::drivers::asus_livedash::asus_usb_report(&api),
+        Err(e) => format!("USB device list unavailable: {e}"),
+    }
+}
+
 #[tauri::command]
 fn displays_rescan(st: tauri::State<'_, AppState>) {
     st.displays.rescan.store(true, Ordering::SeqCst);
@@ -764,6 +777,7 @@ fn main() {
             displays_state,
             display_preview,
             displays_rescan,
+            asus_usb_report,
             quit
         ])
         .setup(move |app| {

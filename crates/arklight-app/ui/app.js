@@ -669,7 +669,11 @@ function pageDisplays() {
         ${drivers.map((d) => `<div style="margin-bottom:12px"><div class="row" style="gap:10px"><b class="grow">${esc(d.name)}</b>${statusTag(d.status)}</div>
           <div class="muted small">${esc(d.stub_reason || d.description)}</div></div>`).join("")}
         ${(S.disp.notes || []).map((n) => `<div class="banner info" style="margin-top:8px"><div class="muted small">${esc(n)}</div></div>`).join("")}
-        <div class="faint small">Anyone can add a driver: one folder under drivers/ in the ArkSense repository. See drivers/README.md.</div>
+        <div class="sep"></div>
+        <div class="muted small" style="margin-bottom:8px">Screen not listed? Copy your ASUS USB details (read only, nothing is sent to the board) and share them with the ArkSense issue for your board.</div>
+        <button class="btn" data-a="asususb">Copy ASUS USB details</button>
+        ${S.asusReport ? `<textarea class="text" readonly style="width:100%;height:180px;margin-top:10px;padding:10px;font-family:var(--mono, monospace);font-size:11px">${esc(S.asusReport)}</textarea>` : ""}
+        <div class="faint small" style="margin-top:10px">Anyone can add a driver: one folder under drivers/ in the ArkSense repository. See drivers/README.md, and docs/livedash-capture.md for recording what Armoury Crate sends.</div>
       </div>
     </div>
   </div>`;
@@ -695,6 +699,7 @@ function dispEditor(x) {
       <div style="display:flex;justify-content:center;padding:14px;background:#000;border-radius:14px;margin-bottom:14px">
         <canvas data-live="screen:${esc(k)}" style="image-rendering:pixelated;${big ? "width:100%;max-width:420px" : "height:260px"};${x.info.round ? "border-radius:50%" : ""};aspect-ratio:${x.info.width}/${x.info.height}"></canvas>
       </div>
+      ${x.info.text_only ? '<div class="faint small" style="margin-bottom:10px">This screen draws its own letters from a label and a value, so it looks a little different from this preview.</div>' : ""}
       ${x.info.status === "Untested" ? '<div class="banner warn" style="margin-bottom:12px"><div class="muted small">This screen\'s driver hasn\'t been tried on the real hardware yet. If the picture looks wrong, say so in an issue on GitHub.</div></div>' : ""}
       <div class="muted small">Shows</div>
       <div class="chips" style="margin:6px 0 12px">${contents.map(([c, n]) => `<span class="chip ${s.content === c ? "on" : ""}" data-a="dcontent" data-c="${c}">${n}</span>`).join("")}</div>
@@ -1839,6 +1844,14 @@ function softRefresh() {
 const actions = {
   go: (el) => { S.page = el.dataset.p; S.kb.sel.clear(); if (S.page === "displays") loadDisplays().then(render); render(); $("#main").scrollTop = 0; },
   dsel: (el) => { S.dsel = el.dataset.k; render(); },
+  asususb: async () => {
+    try {
+      S.asusReport = await invoke("asus_usb_report");
+      render();
+      try { await navigator.clipboard.writeText(S.asusReport); toast("Copied. Paste it into the chat or a GitHub issue."); }
+      catch (e) { toast("Shown below. Select it and copy it by hand."); }
+    } catch (e) { toast(String(e), true); }
+  },
   dcontent: (el) => dispSet(S.dsel, (d) => (d.content = el.dataset.c)),
   dtog: (el) => dispSet(S.dsel, (d) => (d[el.dataset.f] = !d[el.dataset.f])),
   drot: (el) => dispSet(S.dsel, (d) => (d.rotation = Number(el.dataset.d))),

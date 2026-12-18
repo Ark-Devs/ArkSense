@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.7.2
+
+* LiveDash: the `asus-livedash` driver now speaks the two LiveDash versions
+  worked out in the open, ROG Strix X299-E Gaming II (128 x 32 picture, from
+  openlivedash's protocol notes) and ROG Maximus Z690 Extreme (text, from
+  Polylux). Neither has run in ArkSense yet. Other boards, the Maximus XII
+  Extreme included, still need their protocol recorded.
+* Displays: **Copy ASUS USB details** lists every ASUS USB device with its
+  report descriptor, read only, to help add new LiveDash boards.
+* New guide: docs/livedash-capture.md.
+* Screens that draw their own text get a label and a value.
+
 ## 0.7.1
 
 * Fixes updating from an older version, where the new pages (like Displays)

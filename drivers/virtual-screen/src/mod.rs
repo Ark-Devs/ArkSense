@@ -52,6 +52,7 @@ impl DisplayDevice for Virtual {
             max_fps: 10.0,
             status: Status::Working,
             detail: format!("{} x {}, only shown here", self.width, self.height),
+            text_only: false,
         }
     }
     fn push(&mut self, _frame: &Frame) -> Result<()> {

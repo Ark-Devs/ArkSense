@@ -227,6 +227,29 @@ fn text_lines(s: &DisplaySettings, inp: &ScreenInputs) -> Vec<String> {
     }
 }
 
+/// For screens that draw their own text (a label over a value): what to show.
+/// Off and sleep give two empty strings.
+pub fn text_for(s: &DisplaySettings, inp: &ScreenInputs) -> (String, String) {
+    if !s.enabled || s.content == ScreenContent::Off || (s.sleep_after_min > 0 && inp.idle_s >= s.sleep_after_min as f32 * 60.0) {
+        return (String::new(), String::new());
+    }
+    match s.content {
+        ScreenContent::Scene => ("ArkSense".into(), String::new()),
+        ScreenContent::Text => (String::new(), s.text.clone()),
+        ScreenContent::Clock => {
+            let l = text_lines(s, inp);
+            let time = l.last().cloned().unwrap_or_default();
+            let label = if l.len() > 1 { format!("Time {}", l[0]) } else { "Time".into() };
+            (label, time)
+        }
+        _ => {
+            let mut l = text_lines(s, inp);
+            let value = l.pop().unwrap_or_default();
+            (l.pop().unwrap_or_default(), value)
+        }
+    }
+}
+
 fn draw_scene(f: &mut Frame, inp: &ScreenInputs) {
     let Some((effect, ei)) = &inp.effect else { return };
     let (w, h) = (f.width, f.height);
@@ -535,6 +558,17 @@ mod tests {
         let a = render(32, 8, false, &s, &ScreenInputs { t: 0.0, ..Default::default() });
         let b = render(32, 8, false, &s, &ScreenInputs { t: 1.0, ..Default::default() });
         assert_ne!(a, b);
+    }
+
+    #[test]
+    fn text_for_label_and_value() {
+        let s = DisplaySettings { content: ScreenContent::Sensor, ..Default::default() };
+        let inp = ScreenInputs { reading: Some(Reading { label: "CPU".into(), value: 51.0, unit: "°C".into() }), ..Default::default() };
+        assert_eq!(text_for(&s, &inp), ("CPU".to_string(), "51.0°C".to_string()));
+        let s = DisplaySettings { content: ScreenContent::Clock, ..Default::default() };
+        assert_eq!(text_for(&s, &ScreenInputs { clock: (7, 5, 0), ..Default::default() }), ("Time".to_string(), "07:05".to_string()));
+        let s = DisplaySettings { content: ScreenContent::Off, ..Default::default() };
+        assert_eq!(text_for(&s, &ScreenInputs::default()), (String::new(), String::new()));
     }
 
     #[test]

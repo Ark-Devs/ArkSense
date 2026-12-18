@@ -93,6 +93,7 @@ impl DisplayDevice for Matrix {
             max_fps: 30.0,
             status: Status::Untested,
             detail: format!("WLED {} at {}, {} x {}", self.version, self.host, self.width, self.height),
+            text_only: false,
         }
     }
     fn push(&mut self, frame: &Frame) -> Result<()> {
