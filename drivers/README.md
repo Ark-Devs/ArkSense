@@ -24,7 +24,7 @@ drivers/
 | `wled-matrix` | display: a WLED LED matrix as a screen | untested |
 | `virtual-screen` | display: a test screen that only exists in the window | working |
 | `nzxt-kraken-lcd` | display: NZXT Kraken pump LCD | **stub** |
-| `asus-livedash` | display: ASUS ROG LiveDash OLED | **stub** |
+| `asus-livedash` | display: ASUS ROG LiveDash OLED (Strix X299-E Gaming II, Maximus Z690 Extreme) | untested |
 
 "Working" means it has run on real hardware (`tested_on` in its `driver.toml`
 says which). "Untested" means it was written from a public protocol but nobody

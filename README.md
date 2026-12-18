@@ -35,7 +35,7 @@ replace Armoury Crate, SignalRGB, the Attack Shark apps and HWiNFO's everyday jo
 
 ## Installing
 
-Run `ArkSense-0.7.0.msi` from the [latest release](https://github.com/Ark-Devs/ArkSense/releases/latest). Windows asks for admin rights, and may show a
+Run the newest `ArkSense-*.msi` from the [latest release](https://github.com/Ark-Devs/ArkSense/releases/latest). Windows asks for admin rights, and may show a
 "Windows protected your PC" warning because the installer isn't code-signed
 yet: choose More info, then Run anyway. After the licence page it:
 
@@ -218,13 +218,16 @@ wear; they can't remove burn-in a panel already has.
 | WLED LED matrix (set up as 2D in WLED) | `wled-matrix`, DDP over the network | Untested on hardware |
 | Test screen (only in the window) | `virtual-screen` | Working |
 | NZXT Kraken pump LCD | `nzxt-kraken-lcd` | Stub: no public protocol |
-| ASUS ROG LiveDash OLED | `asus-livedash` | Stub: no public protocol |
+| ASUS ROG LiveDash OLED on the Strix X299-E Gaming II (picture) and Maximus Z690 Extreme (text) | `asus-livedash` | Untested in ArkSense; protocols from openlivedash and Polylux, who ran them on those boards |
+| LiveDash on other boards, Maximus XII Extreme included | none yet | Protocol not known: see docs/livedash-capture.md |
 
-The two stubs notice the hardware but can't draw on it yet. NZXT's screen
-protocol is only described in GPL code (which can't be copied into this MIT
-project) and needs a WinUSB driver that stops NZXT CAM working; LiveDash's
-protocol isn't published anywhere. If you can capture the USB traffic, see
-[drivers/README.md](drivers/README.md).
+The NZXT stub notices the pump but can't draw on it: its screen protocol is
+only described in GPL code (which can't be copied into this MIT project) and
+needs a WinUSB driver that stops NZXT CAM working. LiveDash differs from board
+to board; for a board that isn't supported yet, **Copy ASUS USB details** on
+the Displays page (read only) and
+[docs/livedash-capture.md](docs/livedash-capture.md) explain how to record
+what Armoury Crate sends, which is what a new driver needs.
 
 ## Effects
 

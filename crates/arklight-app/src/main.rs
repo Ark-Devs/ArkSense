@@ -127,6 +127,31 @@ impl AppState {
     }
 }
 
+/// After an update, drop WebView2's cached copy of the window's files, so the
+/// new version's pages show instead of the last version's (0.7.0 could show
+/// 0.6.4's window). Only the caches go; settings and saved data stay.
+fn clear_webview_cache_after_update() {
+    let marker = arklight_core::config::data_dir().join("last_version.txt");
+    let now = env!("CARGO_PKG_VERSION");
+    if std::fs::read_to_string(&marker).map(|v| v.trim() == now).unwrap_or(false) {
+        return;
+    }
+    if let Some(local) = std::env::var_os("LOCALAPPDATA") {
+        let profile = std::path::PathBuf::from(local).join("dev.arkdevs.arksense").join("EBWebView").join("Default");
+        for d in ["Cache", "Code Cache", "GPUCache", "Service Worker"] {
+            let p = profile.join(d);
+            if p.exists() {
+                match std::fs::remove_dir_all(&p) {
+                    Ok(_) => log::info!("cleared {}", p.display()),
+                    Err(e) => log::warn!("couldn't clear {}: {e}", p.display()),
+                }
+            }
+        }
+    }
+    let _ = std::fs::create_dir_all(arklight_core::config::data_dir());
+    let _ = std::fs::write(&marker, now);
+}
+
 /// Start the OpenRGB ArkSense downloaded, unless one is already serving on the
 /// port (the user's own OpenRGB) or it's turned off. Then look for devices
 /// again while OpenRGB finishes its own scan.
@@ -279,6 +304,19 @@ fn display_preview(st: tauri::State<'_, AppState>, key: String) -> Option<serde_
     let t = st.started.elapsed().as_secs_f32();
     let f = displays::preview(&cfg, &key, &info, t, &st.sensors, &st.fans, &st.audio, 240);
     Some(json!({ "w": f.width, "h": f.height, "rgb": displays::base64(&f.rgb_bytes()) }))
+}
+
+/// Every ASUS USB device with its report descriptor, for adding a LiveDash
+/// driver. Reads only.
+#[tauri::command(async)]
+fn asus_usb_report(st: tauri::State<'_, AppState>) -> String {
+    if st.demo {
+        return "Demo mode: no USB devices are read.".into();
+    }
+    match arklight_devices::hidapi::HidApi::new() {
+        Ok(api) => arklight_devices::drivers::asus_livedash::asus_usb_report(&api),
+        Err(e) => format!("USB device list unavailable: {e}"),
+    }
 }
 
 #[tauri::command]
@@ -622,6 +660,7 @@ fn main() {
         return;
     }
 
+    clear_webview_cache_after_update();
     let cfg = Config::load(&config_path()).unwrap_or_else(|e| {
         log::warn!("{e:#}; starting with defaults");
         Config::default()
@@ -738,6 +777,7 @@ fn main() {
             displays_state,
             display_preview,
             displays_rescan,
+            asus_usb_report,
             quit
         ])
         .setup(move |app| {

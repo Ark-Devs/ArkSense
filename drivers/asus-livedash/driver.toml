@@ -1,9 +1,9 @@
 id = "asus-livedash"
 name = "ASUS ROG LiveDash OLED"
-description = "The small OLED on some ROG motherboards (Maximus XII Extreme, Crosshair and others), normally run by Armoury Crate."
+description = "The small OLED on some ROG motherboards. Speaks the two LiveDash versions worked out in the open: ROG Strix X299-E Gaming II (128 x 32 picture) and ROG Maximus Z690 Extreme (text). Other boards, the Maximus XII Extreme included, aren't documented yet: use Copy ASUS USB details and docs/livedash-capture.md to help add them."
 authors = ["Ark-Devs"]
-status = "stub"
-stub_reason = "Not driven yet. ASUS hasn't published how LiveDash is sent pictures and no open-source project documents it. Wanted: USB captures of Armoury Crate uploading a LiveDash picture or text (Wireshark with USBPcap), written up as packets, then a driver here."
+status = "untested"
 provides = ["display"]
 key_prefix = "livedash"
 priority = 520
+usb = ["0b05:1872", "0b05:1a21"]

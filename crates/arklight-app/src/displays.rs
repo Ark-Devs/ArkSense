@@ -165,6 +165,20 @@ fn run(hub: Hub, demo: bool, sensors: crate::sensors::Hub, fans: crate::fans::Fa
             }
             let pct = (s.brightness.clamp(0.0, 1.0) * 100.0).round() as u8;
             let inp = inputs(&cfg, &s, t, &sensors, &fans, &audio);
+            if l.info.text_only {
+                // The screen draws its own text: send a label and a value.
+                let (label, value) = arklight_core::display::text_for(&s, &inp);
+                let err = l.dev.push_text(&label, &value).err().map(|e| format!("{e:#}"));
+                if err != l.error {
+                    if let Some(e) = &err {
+                        log::warn!("screen {key}: {e}");
+                    }
+                    l.error = err;
+                    changed = true;
+                }
+                l.last_sent = Some(Instant::now());
+                continue;
+            }
             let frame = render(l.info.width, l.info.height, l.info.round, &s, &inp);
             // A still picture is sent once a second, not ten times.
             let same = l.last.as_ref() == Some(&frame);
@@ -231,7 +245,7 @@ mod tests {
 
     #[test]
     fn oled_screens_start_with_burn_in_care() {
-        let info = DisplayInfo { width: 160, height: 128, round: false, oled: true, max_fps: 10.0, status: arklight_devices::driver::Status::Working, detail: String::new() };
+        let info = DisplayInfo { width: 160, height: 128, round: false, oled: true, max_fps: 10.0, status: arklight_devices::driver::Status::Working, detail: String::new(), text_only: false };
         let s = settings_for(&Config::default(), "virtual:1", &info);
         assert!(s.drift && s.pixel_shift && s.sleep_after_min > 0);
     }

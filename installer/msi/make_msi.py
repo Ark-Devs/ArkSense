@@ -56,6 +56,9 @@ wxs = f'''<?xml version="1.0" encoding="utf-8"?>
     <Property Id="ARPURLINFOABOUT" Value="https://arkdevs.xyz"/>
     <!-- Found on PATH, which always has System32. -->
     <Property Id="CMDEXE" Value="cmd.exe"/>
+    <!-- Always copy ArkSense's own files, even when a file's version looks the
+         same as the one installed (0.6.4 and 0.7.0 both said 0.6.4 inside). -->
+    <Property Id="REINSTALLMODE" Value="amus"/>
     <UIRef Id="WixUI_Minimal"/>
 
     <Upgrade Id="{UPGRADE}">
@@ -117,10 +120,16 @@ wxs = f'''<?xml version="1.0" encoding="utf-8"?>
     <InstallExecuteSequence>
       <!-- Windows Installer only allows this between InstallValidate (1400)
            and InstallInitialize (1500), or straight after one of the
-           script actions; 1550 behind other steps was error 2613. -->
-      <RemoveExistingProducts Sequence="1450"/>
+           script actions; 1550 behind other steps was error 2613.
+           0.7.1: close the running ArkSense first (as SYSTEM, so it works
+           on the admin copy), run that step now with InstallExecute, and only
+           then remove the old version. Before, the old version was removed
+           while ArkSense still ran, so Windows couldn't replace arksense.exe
+           and the old one kept running. -->
       <Custom Action="CA_StopOld" Sequence="1510">1</Custom>
-      <Custom Action="CA_RemoveNsis" Sequence="1520">NOT REMOVE</Custom>
+      <InstallExecute Sequence="1520"/>
+      <RemoveExistingProducts Sequence="1530"/>
+      <Custom Action="CA_RemoveNsis" Sequence="1540">NOT REMOVE</Custom>
       <Custom Action="CA_UnAutostart" Sequence="3490">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
       <Custom Action="CA_CleanComponents" Sequence="3510">REMOVE="ALL" AND NOT UPGRADINGPRODUCTCODE</Custom>
       <Custom Action="CA_WebView2" Sequence="4010">NOT REMOVE</Custom>

@@ -50,6 +50,12 @@ from MIT and MIT-or-Apache projects (below). ArkSense itself is MIT licensed.
 * **LibreHardwareMonitor** board table (MPL-2.0): the NCT6798D voltage
   register list (0x480 to 0x48E, 8 mV steps) and the ROG Maximus XII Formula's
   voltage names and divider factors, used as facts.
+* **openlivedash** by a13ssandr0, <https://github.com/a13ssandr0/openlivedash>
+  (no licence given, so no code used): the ROG Strix X299-E Gaming II LiveDash
+  protocol facts from its `PROTOCOL.md` (report 0xEC, opcodes 51 and 60, the
+  128 x 32 page layout).
+* **Polylux** by vladulus, <https://github.com/vladulus/polylux> (MIT): the
+  ROG Maximus Z690 Extreme LiveDash text commands (`EC 51 09`, `EC 53`).
 * **NSIS**, <https://nsis.sourceforge.io> (zlib licence): the installer.
 
 A note on licences: protocol facts (which byte means what) aren't covered by
