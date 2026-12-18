@@ -1,7 +1,6 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "ArkSense",
-  "version": "0.6.4",
   "identifier": "dev.arkdevs.arksense",
   "build": {
     "frontendDist": "./ui"

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.7.1
+
+* Fixes updating from an older version, where the new pages (like Displays)
+  didn't show. The installer now closes the running ArkSense before removing
+  the old version, always copies its own files, and the exe carries its real
+  version number (0.6.4 and 0.7.0 both said 0.6.4 inside).
+* ArkSense clears WebView2's cached copy of its window once after each update.
+* The Displays page says so when it can't read the screen list, instead of
+  waiting forever.
+
 ## 0.7.0
 
 * Every hardware driver now lives in its own folder under `drivers/`, with a

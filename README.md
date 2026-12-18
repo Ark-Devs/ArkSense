@@ -35,7 +35,7 @@ replace Armoury Crate, SignalRGB, the Attack Shark apps and HWiNFO's everyday jo
 
 ## Installing
 
-Run `ArkSense-0.7.0.msi` from the [latest release](https://github.com/Ark-Devs/ArkSense/releases/latest). Windows asks for admin rights, and may show a
+Run the newest `ArkSense-*.msi` from the [latest release](https://github.com/Ark-Devs/ArkSense/releases/latest). Windows asks for admin rights, and may show a
 "Windows protected your PC" warning because the installer isn't code-signed
 yet: choose More info, then Run anyway. After the licence page it:
 

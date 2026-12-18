@@ -601,7 +601,7 @@ function pageGame() {
 // Screens: pump LCDs, board OLEDs, LED matrices. Drivers find them; Rust draws
 // what each shows, and the preview here is the same picture.
 async function loadDisplays() {
-  try { S.disp = await invoke("displays_state"); } catch (e) { /* not ready */ }
+  try { S.disp = await invoke("displays_state"); S.dispErr = null; } catch (e) { S.dispErr = String(e); }
 }
 const STATUS_TEXT = { Working: ["Working", "good"], Untested: ["Untested on hardware", "warn"], Experimental: ["Experimental", "warn"], Stub: ["Not supported yet", "bad"] };
 const statusTag = (st) => { const [t, d] = STATUS_TEXT[st] || [st, ""]; return `<span class="row small" style="gap:6px"><span class="dot ${d}"></span>${esc(t)}</span>`; };
@@ -627,7 +627,11 @@ function drvSet(id, fn) {
   setTimeout(() => loadDisplays().then(() => S.page === "displays" && render()), 2500);
 }
 function pageDisplays() {
-  if (!S.disp) { loadDisplays().then(() => S.page === "displays" && render()); return `<div class="empty"><b>Looking for screens…</b></div>`; }
+  if (!S.disp) {
+    if (S.dispErr) return `<div class="page-head"><div><h1>Displays</h1></div></div><div class="card"><div class="empty"><b>Couldn't read the screen list</b>${esc(S.dispErr)}</div></div>`;
+    loadDisplays().then(() => S.page === "displays" && render());
+    return `<div class="empty"><b>Looking for screens…</b></div>`;
+  }
   if (!S.sens) loadSensors();
   const screens = S.disp.screens || [];
   if (!screens.find((x) => x.key === S.dsel)) S.dsel = screens[0]?.key;
