@@ -24,9 +24,10 @@ replace Armoury Crate, SignalRGB, the Attack Shark apps and HWiNFO's everyday jo
 * **Open to new hardware.** Every driver is one folder under `drivers/`; add
   yours without touching the rest (see [drivers/README.md](drivers/README.md)).
 
-> **Status: 0.7.0.** The first public release. 0.7.0 moves every hardware
-> driver into its own folder under `drivers/` so anyone can add one, adds a
-> **Displays** page for screens, and is MIT licensed.
+> **Status: 0.7.3.** Every hardware driver lives in its own folder under
+> `drivers/` so anyone can add one, there's a **Displays** page for screens,
+> and it's MIT licensed. 0.7.3 adds untested drivers for the AULA WIN 60 HE
+> MAX keyboard and the Attack Shark X11 mouse, and an update notice.
 > On the maintainer's PC (ROG Maximus XII Extreme, Attack Shark R85 HE, NZXT
 > RGB & Fan Controller, 4 G.Skill sticks through OpenRGB), the lights of all
 > of those sync. Much else hasn't run on real hardware yet: read
@@ -108,15 +109,36 @@ reason instead of failing.
 | ASUS Aura USB controllers (ROG/TUF/Prime boards since about 2019: onboard LEDs and ARGB headers) | ArkSense's own driver, USB HID direct mode | Written from OpenRGB's protocol notes. Runs on a Maximus XII Extreme |
 | Attack Shark R85 HE (ROYUAN board 3123), R86 HE | ArkSense's own driver, USB cable only | Lighting runs on an R85 HE; R86 HE untested |
 | NZXT RGB & Fan Controller (the one built into the H9 Elite is 1e71:2011), NZXT RGB Controller, Smart Device V2, HUE 2, and the F120/F140 RGB, RGB Duo and RGB Core fans on them | ArkSense's own driver, USB HID direct mode. LED counts are read from the controller | Ported from nzxtcli (MIT). Runs on the 1e71:2011 controller. Lighting only, not fan speed |
+| AULA WIN 60 HE MAX keyboard (1ca2:1902) | ArkSense's own driver, USB cable only, the keyboard's built-in effects. Lighting only, no keymap | Untested. Written from the MIT aula-win60he-tool and the SDK it uses |
+| Attack Shark X11 mouse (1d57:fa55 on the cable) | ArkSense's own driver, USB cable only, the mouse's built-in effects. Its sleep and click settings are read first and kept | Untested. Written from the MIT attack-shark-x11-driver docs |
+| Gigabyte boards (RGB Fusion 2) | Through OpenRGB. Needs OpenRGB as administrator with PawnIO | Not checked by ArkSense; depends on OpenRGB's support for the board |
 | Any WLED controller (ESP32/ESP8266 LED strips and fans) | Network: DDP frames + JSON API | Untested |
 | **Everything OpenRGB supports**: RAM (Corsair, G.Skill, Kingston, TeamGroup...), GPUs, coolers and AIOs, mice, headsets, other boards, LED strips | OpenRGB's SDK server (ArkSense runs its own copy, or uses yours on port 6742) | Runs with OpenRGB 1.1 (4 G.Skill RAM sticks) |
 
 Boards, keyboards and NZXT controllers that ArkSense drives itself are left out
 of the OpenRGB list so two programs never write to the same device.
 
-If the R85 HE or an NZXT controller isn't found, it still shows in the sidebar,
-marked "Not found", with the reason: no cable, only the 2.4 GHz receiver, the
-vendor app holding it, or a board ArkSense hasn't been checked against.
+If a device from a maker ArkSense has a driver for is plugged in but can't be
+used (only its 2.4 GHz receiver, the vendor app holding it, or a model
+ArkSense hasn't been checked against), it shows in the sidebar, marked "Not
+found", with the reason. On a PC with none of that maker's hardware, nothing
+is listed.
+
+The Attack Shark R1 and X11 share one 2.4 GHz receiver id, so on the receiver
+ArkSense can't tell them apart. The Mouse page's DPI settings are for the R1;
+the X11's light needs its cable.
+
+Fan control drives the Nuvoton NCT6797D, NCT6798D and NCT6799D chips found on
+many ASUS boards. Gigabyte boards use ITE chips, which ArkSense can't drive
+yet; their fan speeds still show on the Sensors page.
+
+### Update notice
+
+ArkSense looks at the latest release on GitHub at start-up and every six
+hours, and shows a banner on the home page when there's a newer version. The
+button opens the release page; nothing is downloaded or installed by itself.
+Turn it off with Settings, "Check for updates". It needs releases published
+with a version tag such as `v0.7.3`.
 
 ### Sensors
 
@@ -486,6 +508,14 @@ only. In order of risk:
     real panel. The NZXT Kraken LCD and ASUS LiveDash drivers are stubs.
 18. **0.7.0 itself.** The driver move changed no packet code, but this build
     hasn't been installed on Windows yet.
+19. **AULA WIN 60 HE MAX and Attack Shark X11 (0.7.3).** Both drivers are
+    written from other people's MIT-licensed docs and code and have never run
+    against the hardware in ArkSense. The keyboard is read before it is
+    written to and the lighting is read back after each change. The mouse is
+    only written to after its current settings were read and checked, so its
+    sleep and click timings are kept.
+20. **Update notice (0.7.3).** Unit-tested against sample GitHub answers;
+    the real request runs through Windows' curl.exe.
 
 Logs go to `%APPDATA%\ArkSense\arksense.log`; settings to `config.json` beside it.
 

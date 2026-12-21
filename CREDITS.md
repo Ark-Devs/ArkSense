@@ -56,6 +56,15 @@ from MIT and MIT-or-Apache projects (below). ArkSense itself is MIT licensed.
   128 x 32 page layout).
 * **Polylux** by vladulus, <https://github.com/vladulus/polylux> (MIT): the
   ROG Maximus Z690 Extreme LiveDash text commands (`EC 51 09`, `EC 53`).
+* **aula-win60he-tool** by PrimeBuild-pc,
+  <https://github.com/PrimeBuild-pc/aula-win60he-tool> (MIT), and the
+  `@sparklinkplayjoy/sdk-keyboard` package it uses (MIT): the AULA WIN 60 HE
+  MAX USB ids, the KB2 packet frame and checksum, the SYNC packet and the
+  lighting command layout, used as facts. No code copied.
+* **attack-shark-x11-driver** by HarukaYamamoto0,
+  <https://github.com/HarukaYamamoto0/attack-shark-x11-driver> (MIT): the
+  Attack Shark X11's USB ids, interfaces, the user preferences report (0x05)
+  and the read handshake (0xA0), from its docs. No code copied.
 * **NSIS**, <https://nsis.sourceforge.io> (zlib licence): the installer.
 
 A note on licences: protocol facts (which byte means what) aren't covered by

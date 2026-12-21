@@ -117,13 +117,20 @@ pub fn sleep_report(sleep_s: f32, deep_sleep_min: u8, debounce_ms: u8) -> Result
 pub struct Found {
     pub name: String,
     pub wired: bool,
+    /// On the 2.4 GHz receiver, which the R1 and the X11 share: it may not be an R1.
+    pub receiver_shared: bool,
 }
 
 /// Is an R1 plugged in (cable or receiver)?
 pub fn find(api: &hidapi::HidApi) -> Option<Found> {
     api.device_list()
         .find(|d| d.vendor_id() == VID && (d.product_id() == PID_WIRED || d.product_id() == PID_WIRELESS) && d.interface_number() == CONFIG_INTERFACE)
-        .map(|d| Found { name: "Attack Shark R1".into(), wired: d.product_id() == PID_WIRED })
+        .map(|d| {
+            let wired = d.product_id() == PID_WIRED;
+            // The receiver's id is shared with the X11's receiver, so it can't say which mouse is on it.
+            let name = if wired { "Attack Shark R1" } else { "Attack Shark receiver" };
+            Found { name: name.into(), wired, receiver_shared: !wired }
+        })
 }
 
 /// Send every setting. Reports go to the configuration interface as feature

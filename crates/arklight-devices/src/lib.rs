@@ -39,6 +39,8 @@ pub enum DeviceKind {
     OpenRgb,
     /// NZXT RGB controllers and the fans on them.
     Nzxt,
+    /// A mouse's own light (Attack Shark X11).
+    Mouse,
 }
 
 impl DeviceKind {
@@ -49,6 +51,7 @@ impl DeviceKind {
             DeviceKind::Network => "WLED",
             DeviceKind::OpenRgb => "OpenRGB",
             DeviceKind::Nzxt => "NZXT",
+            DeviceKind::Mouse => "Mouse",
         }
     }
 }

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.7.3
+
+* New driver `aula-win60he`: AULA WIN 60 HE MAX keyboard lighting with its
+  built-in effects, on the USB cable. Untested on the keyboard.
+* New driver `attack-shark-x11`: the Attack Shark X11 mouse's light, on the
+  USB cable. It reads the mouse's sleep and click settings first and keeps
+  them. Untested on the mouse.
+* ArkSense no longer lists the Attack Shark R85 HE as "Not found" on PCs
+  without one. The Keyboard and Mouse pages show what is actually plugged in.
+* The Attack Shark receiver is named as a receiver, with a warning that its
+  DPI settings are for the R1 (the X11 uses the same receiver id).
+* OpenRGB status explains what to do when it finds nothing (Gigabyte boards
+  and RAM need it as administrator) or isn't answering (start its SDK server).
+* Fans: when the board's fan chip isn't supported (Gigabyte's ITE chips), the
+  page says so in plain words.
+* Update notice: a banner on the home page when a newer release is on GitHub,
+  with a button to the release page. Settings, "Check for updates" turns it off.
+
 ## 0.7.2
 
 * LiveDash: the `asus-livedash` driver now speaks the two LiveDash versions

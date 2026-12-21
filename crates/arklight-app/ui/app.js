@@ -32,8 +32,8 @@ const I = {
   screen: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>',
   save: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>',
 };
-const devIcon = (kind) => ({ Keyboard: I.keyboard, Motherboard: I.board, Network: I.wifi, OpenRgb: I.chip, Nzxt: I.fan })[kind] || I.bolt;
-const devSub = (kind) => ({ Keyboard: "Keyboard", Network: "WLED, network", OpenRgb: "Through OpenRGB", Nzxt: "NZXT fans", Motherboard: "Motherboard" })[kind] || "";
+const devIcon = (kind) => ({ Keyboard: I.keyboard, Motherboard: I.board, Network: I.wifi, OpenRgb: I.chip, Nzxt: I.fan, Mouse: I.mouse })[kind] || I.bolt;
+const devSub = (kind) => ({ Keyboard: "Keyboard", Network: "WLED, network", OpenRgb: "Through OpenRGB", Nzxt: "NZXT fans", Motherboard: "Motherboard", Mouse: "Mouse light" })[kind] || "";
 
 // ------------------------------------------------------------------ effects (mirrors arklight-core)
 // The effect library. `c` lists the settings an effect uses; `def` is how it
@@ -467,6 +467,17 @@ function conflictBanner() {
     : "That's fine for the devices ArkSense uses through it. In OpenRGB, leave the ASUS Aura board and the keyboard alone, because ArkSense drives those itself."}</div></div></div>`;
 }
 
+// A newer ArkSense on GitHub. The button opens the release page; nothing is downloaded by itself.
+function updateBanner() {
+  const u = S.update;
+  if (!u || !u.newer || S.updateHidden === u.latest) return "";
+  return `<div class="banner info"><div class="grow"><b>ArkSense ${esc(u.latest)} is out</b><div class="muted">You have ${esc(u.current)}. Download the new installer from the release page and run it; your settings stay.</div></div><button class="btn primary" data-a="openrelease">Open release page</button><button class="btn ghost" data-a="hideupdate">Not now</button></div>`;
+}
+async function checkUpdates(force) {
+  try { S.update = await invoke("update_check", { force: !!force }); } catch (e) { S.update = null; }
+  if (S.page === "home" || S.page === "settings") render();
+}
+
 // ------------------------------------------------------------------ pages: overview
 function pageHome() {
   const e = S.cfg.effect;
@@ -484,7 +495,7 @@ function pageHome() {
   const fanv = S.st.fans;
   const rpms = fanv.channels.filter((c) => c.rpm).map((c) => c.rpm);
   const status = eng.devices.length ? `<span class="dot live"></span>Syncing ${eng.devices.length} device${eng.devices.length === 1 ? "" : "s"}, ${leds} LEDs` : eng.scanning ? `<span class="dot"></span>Looking for devices` : `<span class="dot"></span>No devices yet, showing a preview`;
-  return `${conflictBanner()}
+  return `${conflictBanner()}${updateBanner()}
   <div class="hero">
     <div class="status">${status}</div>
     <canvas class="matrix" data-live="matrix" data-text="${esc(name)}"></canvas>
@@ -901,7 +912,7 @@ function pageFans() {
   const k = f.status.kind;
   let banner = "";
   if (k === "NeedsAdmin") banner = `<div class="banner"><div class="grow"><b>Fan control needs admin rights</b><div class="muted">The PawnIO driver only answers to administrator processes. Lighting keeps working either way.</div></div><button class="btn primary" data-a="admin">Restart as admin</button></div>`;
-  else if (k === "Unavailable") banner = `<div class="banner bad"><div><b>Fan chip not available</b><div class="muted">${esc(f.status.detail)}</div></div></div>`;
+  else if (k === "Unavailable") banner = `<div class="banner bad"><div><b>Fan chip not available</b><div class="muted">${esc(f.status.detail)}${/Nuvoton|Super I\/O/i.test(f.status.detail || "") ? " Fan control works on boards with a Nuvoton NCT6797D, NCT6798D or NCT6799D chip, which many ASUS boards have. Gigabyte boards use an ITE chip that ArkSense can't drive yet. Their fan speeds still show on the Sensors page." : ""}</div></div></div>`;
   else if (k === "MonitorOnly") banner = `<div class="banner info"><div><b>Reading only</b><div class="muted">${S.cfg.fan_control.enabled ? "Your curves aren't running yet: give each curve a sensor, or check the message below." : "The BIOS runs the fans. Turn on Fan curves from ArkSense below to set your own."}</div></div></div>`;
   else if (k === "Running" && f.dry_run) banner = `<div class="banner"><div><b>Simulating</b><div class="muted">Nothing is written to the fan chip until channels_checked = true in the fanctl config.</div></div></div>`;
   else if (k === "Disabled") banner = `<div class="banner info"><div><b>Fan control is off</b><div class="muted">Turn it on in Settings; it starts with the next launch.</div></div></div>`;
@@ -1147,7 +1158,7 @@ function pageMouse() {
     </div>`).join("");
   const r1 = `<div class="card">
     <h3>${esc(f ? f.name.replace(" (demo)", "") : "Attack Shark R1")}<span class="right">${f ? (f.wired ? "Cable" : "2.4 GHz receiver") + (S.st.demo ? ", demo" : "") : "Not connected"}</span></h3>
-    ${f ? "" : `<div class="banner info" style="margin-bottom:14px"><div><b>Plug in the R1 or its receiver</b><div class="muted">Its settings go over the cable or the 2.4 GHz receiver, not Bluetooth. Button macros below work on any mouse.</div></div></div>`}
+    ${f && f.receiver_shared ? `<div class="banner warn" style="margin-bottom:14px"><div><b>These settings are for the Attack Shark R1</b><div class="muted">The R1 and the X11 use the same receiver, so ArkSense can't tell which mouse is on it. If yours is an X11, don't send these: plug the X11 in with its cable and its light shows up as its own device.</div></div></div>` : ""}
     <div class="muted small" style="margin-bottom:8px">DPI stages: the mouse's DPI button steps through them. Pick the one it starts on.</div>
     <div class="stages">${stages}</div>
     <div class="sep"></div>
@@ -1166,10 +1177,14 @@ function pageMouse() {
       <button class="btn ${rec ? "recording" : ""}" data-a="mrecbtn" data-v="${k}"><span class="rec"></span>${rec ? "Stop" : steps.length ? "Record again" : "Record"}</button>
       ${steps.length && !rec ? `<button class="btn ghost" data-a="mclearbtn" data-v="${k}">Clear</button>` : ""}</div>`;
   }).join("");
+  const lit = devices().filter((x) => x.kind === "Mouse");
+  const litCards = lit.map((x) => `<div class="card"><h3>${esc(x.name)}<span class="right">Light</span></h3><div class="muted small" style="line-height:1.7">${esc(x.detail || "")}<br>Its light follows your scene on the Lighting page, using the mouse's own effects.</div><div class="row" style="margin-top:12px"><button class="btn" data-a="go" data-p="dev:${esc(x.key)}">Open its light settings</button></div></div>`).join("");
+  const mm = missingDevs().filter((x) => x.kind === "Mouse").map(missingCard).join("");
+  const left = f ? r1 : `<div class="stack">${mm}${litCards}${litCards || mm ? "" : `<div class="card"><h3>Mouse settings</h3><div class="muted small" style="line-height:1.7">DPI and polling: Attack Shark R1, on its cable or receiver.<br>Light: Attack Shark X11, on its USB cable.<br>Other mice can light up through OpenRGB, if OpenRGB supports them. Button macros on the right work on any mouse.</div></div>`}</div>`;
   return `
-  <div class="page-head"><div><h1>Mouse</h1><p>DPI and polling for the Attack Shark R1, and key macros on the buttons of any mouse.</p></div></div>
+  <div class="page-head"><div><h1>Mouse</h1><p>Settings for mice ArkSense has its own driver for, and key macros on the buttons of any mouse.</p></div></div>
   <div class="grid g2" style="align-items:start">
-    ${r1}
+    ${left}
     <div class="card rows"><h3 style="margin-top:14px">Buttons and macros<span class="right">Any mouse</span></h3>
       ${binds}
       <div class="faint small" style="padding:4px 0 16px;line-height:1.6">A bound button plays its keys instead of its usual job, while ArkSense runs. Some online games don't allow macros, so check the game's rules before using one there.</div>
@@ -1191,6 +1206,7 @@ function pageSettings() {
         ${row("Start with Windows", "Opens in the tray at log-on and puts your last lighting back. Turn it on from an admin window to include fans.", toggle(S.autostart, "autostart"))}
         ${row("Start hidden", "Open to the tray, not the window.", toggle(c.start_minimized, "cfg", 'data-k="start_minimized"'))}
         ${row("Fan control", "Runs fanctl inside ArkSense. Takes effect next start.", toggle(c.fans_enabled, "cfg", 'data-k="fans_enabled"'))}
+        ${row("Check for updates", S.update && S.update.error ? "Couldn't check just now: " + S.update.error : S.update && S.update.latest ? (S.update.newer ? "ArkSense " + S.update.latest + " is out." : "You have the newest version (" + S.update.current + ").") : "Looks on GitHub for a newer ArkSense now and then. Nothing is downloaded by itself.", toggle(c.check_updates, "cfg", 'data-k="check_updates"'))}
       </div>
       <div class="card rows"><h3 style="margin-top:14px">When ArkSense quits</h3>
         ${row("Lights", "What each device shows after ArkSense closes.", seg("exit", c.on_exit, [["hardware_rainbow", "Own effects"], ["keep_color", "Keep colour"], ["off", "Off"]]))}
@@ -1302,12 +1318,15 @@ function pageKeyboard() {
   const d = keyboardDev();
   if (!d) {
     const m = missingDevs().find((x) => x.kind === "Keyboard");
-    return `<div class="page-head"><div><h1>Keyboard</h1><p>Lighting, keymap, macros and switch settings for the Attack Shark R85 HE.</p></div></div>
-    ${missingCard(m || { name: "Attack Shark R85 HE", reason: "Not found. Plug the keyboard in with its USB cable. The 2.4 GHz receiver and Bluetooth don't carry the lighting controls." })}
-    <div class="card"><h3>What to check</h3><div class="muted small" style="line-height:1.7">
-      1. Use the USB cable, not the 2.4 GHz receiver or Bluetooth.<br>
-      2. Quit the Attack Shark app, including its tray icon, so it isn't holding the keyboard.<br>
-      3. Press Rescan. ArkSense also looks again by itself when you change settings.</div></div>`;
+    const others = devices().filter((x) => x.kind === "Keyboard");
+    const otherCards = others.map((x) => `<div class="card"><h3>${esc(x.name)}<span class="right">Lighting only</span></h3><div class="muted small" style="line-height:1.7">${esc(x.detail || "")}<br>Its lighting follows your scene on the Lighting page. Keymap, macros and switch settings aren't available for this keyboard yet.</div><div class="row" style="margin-top:12px"><button class="btn" data-a="go" data-p="dev:${esc(x.key)}">Open its light settings</button></div></div>`).join("");
+    const help = others.length ? "" : `<div class="card"><h3>What works here</h3><div class="muted small" style="line-height:1.7">
+      Full page (lighting, keymap, macros, switches): ROYUAN keyboards such as the Attack Shark R85 HE and R86 HE.<br>
+      Lighting only: AULA WIN 60 HE MAX.<br>
+      Other keyboards can still light up through OpenRGB, if OpenRGB supports them.<br>
+      Use the USB cable: the 2.4 GHz receiver and Bluetooth don't carry the lighting controls. Quit the keyboard maker's app so it isn't holding the keyboard, then press Rescan.</div></div>`;
+    return `<div class="page-head"><div><h1>Keyboard</h1><p>Settings for keyboards ArkSense has its own driver for.</p></div></div>
+    ${m ? missingCard(m) : ""}${otherCards}${help}`;
   }
   if (!K.loaded) { loadKeyboard(); return `<div class="empty"><b>${K.error ? "Couldn't read the keyboard" : "Reading the keyboard…"}</b>${esc(K.error || "Keymap, switch settings and lighting.")}</div>`; }
   const info = K.info;
@@ -1842,6 +1861,8 @@ function softRefresh() {
 
 // ------------------------------------------------------------------ events
 const actions = {
+  openrelease: () => { if (S.update && S.update.url) invoke("open_release", { url: S.update.url }).catch((e) => toast(String(e))); },
+  hideupdate: () => { S.updateHidden = S.update && S.update.latest; render(); },
   go: (el) => { S.page = el.dataset.p; S.kb.sel.clear(); if (S.page === "displays") loadDisplays().then(render); render(); $("#main").scrollTop = 0; },
   dsel: (el) => { S.dsel = el.dataset.k; render(); },
   asususb: async () => {
@@ -2350,6 +2371,8 @@ window.addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTi
   if (S.page === "keyboard" && S.kb.tab === "macros") loadMacro(0);
   poll();
   requestAnimationFrame(tick);
+  setTimeout(() => checkUpdates(false), 4000);
+  setInterval(() => checkUpdates(false), 6 * 3600 * 1000);
 })();
 
 // ---- curve point dragging

@@ -160,16 +160,26 @@ fn discover(cfg: &Config, shared: &SharedState) -> Vec<Live> {
         let has_board = out.iter().any(|l| l.dev.kind() == DeviceKind::Motherboard);
         let has_kb = out.iter().any(|l| l.dev.kind() == DeviceKind::Keyboard);
         let has_nzxt = out.iter().any(|l| l.dev.kind() == DeviceKind::Nzxt);
+        let has_mouse = out.iter().any(|l| l.dev.kind() == DeviceKind::Mouse);
         let skip = move |d: &arklight_devices::openrgb::ControllerDesc| {
-            (has_board && d.kind == 0) || (has_kb && d.kind == 5) || (has_nzxt && d.name.to_ascii_lowercase().contains("nzxt"))
+            (has_board && d.kind == 0)
+                || (has_kb && d.kind == 5)
+                || (has_mouse && d.kind == 6)
+                || (has_nzxt && d.name.to_ascii_lowercase().contains("nzxt"))
         };
         match arklight_devices::openrgb::open_all(&cfg.openrgb.host, cfg.openrgb.port, skip) {
             Ok(v) => {
                 let n = v.len();
                 out.extend(v.into_iter().map(Live::new));
-                format!("Connected. {n} device{} added from OpenRGB.", if n == 1 { "" } else { "s" })
+                if n == 0 {
+                    "Connected, but OpenRGB listed no devices ArkSense can use. Open OpenRGB's own window once to see whether it finds your board. Gigabyte RGB Fusion boards and RAM need OpenRGB run as administrator with PawnIO installed; restart ArkSense as admin so the built-in OpenRGB is too.".to_string()
+                } else {
+                    format!("Connected. {n} device{} added from OpenRGB.", if n == 1 { "" } else { "s" })
+                }
             }
-            Err(e) => format!("{e:#}"),
+            Err(e) => format!(
+                "{e:#}. If you installed OpenRGB yourself, open it and press Start Server on its SDK Server tab, or quit it and use the built-in one (Settings, Setup)."
+            ),
         }
     };
     // A WLED panel used as a screen (wled-matrix driver) isn't also a light.
@@ -410,7 +420,7 @@ fn run(mut cfg: Config, rx: Receiver<Cmd>, shared: SharedState, audio: Arc<Audio
                             }
                             run_kb(l.dev.keyboard().expect("checked"), req)
                         }
-                        None => Err("No keyboard connected. Plug the R85 HE in by cable.".to_string()),
+                        None => Err("No keyboard with a settings page is connected. This page is for ROYUAN keyboards like the Attack Shark R85 HE, on the USB cable.".to_string()),
                     };
                     let _ = reply.send(res);
                 }

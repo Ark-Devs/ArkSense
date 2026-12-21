@@ -737,7 +737,11 @@ fn probe(ctx: &crate::driver::ProbeCtx) -> crate::driver::Probe<Box<dyn LightDev
         }
         Err(e) => vec![format!("{e:#}")],
     };
-    if p.found.is_empty() {
+    // Only list it as missing when something from the same maker is plugged in
+    // (the receiver, or the keyboard without its settings interface). On a PC
+    // with another keyboard there is nothing to say.
+    let same_maker = api.device_list().any(|i| i.vendor_id() == VID);
+    if p.found.is_empty() && (same_maker || !problems.is_empty()) {
         p.missing.push(crate::Missing {
             name: "Attack Shark R85 HE".into(),
             kind: crate::DeviceKind::Keyboard,

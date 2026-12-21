@@ -1,0 +1,9 @@
+id = "aula-win60he"
+name = "AULA WIN 60 HE MAX keyboard"
+description = "Keyboard lighting with the keyboard's own built-in effects: static, breathing, wave and rainbow. No keymap or switch settings yet."
+authors = ["Ark-Devs"]
+status = "untested"
+provides = ["lights", "keyboard"]
+key_prefix = "aula"
+priority = 25
+usb = ["1ca2:1902"]

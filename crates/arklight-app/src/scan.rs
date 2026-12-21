@@ -3,6 +3,7 @@
 //! on USB (RAM, most GPUs) show up through OpenRGB only.
 
 use crate::engine::DeviceView;
+use arklight_devices::drivers::{attack_shark_x11 as x11, aula_win60he as aula};
 use arklight_devices::{aura, nzxt, royuan, sharkmouse, DeviceKind};
 use serde::Serialize;
 
@@ -41,6 +42,7 @@ pub const RGB_VENDORS: &[(u16, &str)] = &[
     (0x3151, "ROYUAN keyboards (Attack Shark, Akko and others)"),
     (0x1d57, "Attack Shark mice"),
     (0x258a, "Sino Wealth keyboards"),
+    (0x1ca2, "AULA keyboards"),
     (0x04d9, "Holtek keyboards and mice"),
     (0x0c45, "Microdia keyboards"),
 ];
@@ -60,8 +62,17 @@ pub fn arksense_driver(vid: u16, pid: u16) -> Option<&'static str> {
     if vid == nzxt::VID && nzxt::KNOWN.iter().any(|k| k.0 == pid) {
         return Some("NZXT RGB controller");
     }
-    if vid == sharkmouse::VID && (pid == sharkmouse::PID_WIRED || pid == sharkmouse::PID_WIRELESS) {
+    if vid == sharkmouse::VID && pid == sharkmouse::PID_WIRED {
         return Some("Attack Shark R1 mouse");
+    }
+    if vid == sharkmouse::VID && pid == sharkmouse::PID_WIRELESS {
+        return Some("Attack Shark receiver: R1 settings on the Mouse page. An X11's light needs its USB cable");
+    }
+    if vid == x11::VID && pid == x11::PID_WIRED {
+        return Some("Attack Shark X11 mouse light");
+    }
+    if vid == aula::VID && aula::PIDS.contains(&pid) {
+        return Some("AULA WIN 60 HE MAX keyboard lighting");
     }
     None
 }
@@ -145,6 +156,9 @@ mod tests {
         assert!(arksense_driver(0x1e71, 0x2011).is_some());
         assert!(arksense_driver(0x3151, 0x5029).is_some());
         assert!(arksense_driver(0x1d57, 0xfa60).is_some());
+        assert!(arksense_driver(0x1d57, 0xfa55).is_some());
+        assert!(arksense_driver(0x1ca2, 0x1902).is_some());
+        assert!(arksense_driver(0x1ca2, 0x1234).is_none());
         assert!(arksense_driver(0x046d, 0xc547).is_none());
     }
 

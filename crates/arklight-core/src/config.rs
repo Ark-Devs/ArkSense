@@ -223,6 +223,8 @@ pub struct Config {
     pub drivers: BTreeMap<String, serde_json::Value>,
     /// What each screen shows, keyed by the screen's key.
     pub displays: BTreeMap<String, crate::display::DisplaySettings>,
+    /// Look on GitHub for a newer ArkSense and say so on the home page.
+    pub check_updates: bool,
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -435,6 +437,7 @@ impl Default for Config {
             fan_channels: BTreeMap::new(),
             drivers: BTreeMap::new(),
             displays: BTreeMap::new(),
+            check_updates: true,
             autostart_offered: false,
             scan_seen: false,
             openrgb: OpenRgbSettings::default(),

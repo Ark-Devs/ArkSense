@@ -21,6 +21,8 @@ drivers/
 | `openrgb` | lights: everything OpenRGB knows (RAM, GPUs) | working |
 | `wled` | lights: WLED controllers on the network | untested |
 | `attack-shark-r1` | mouse page: Attack Shark R1 | untested |
+| `attack-shark-x11` | lights: Attack Shark X11 mouse light, cable only | untested |
+| `aula-win60he` | lights: AULA WIN 60 HE MAX keyboard, cable only | untested |
 | `wled-matrix` | display: a WLED LED matrix as a screen | untested |
 | `virtual-screen` | display: a test screen that only exists in the window | working |
 | `nzxt-kraken-lcd` | display: NZXT Kraken pump LCD | **stub** |

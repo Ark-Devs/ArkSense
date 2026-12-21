@@ -17,6 +17,7 @@ mod platform;
 mod scan;
 mod sensors;
 mod setup;
+mod updates;
 mod watch;
 mod winsensors;
 
@@ -409,6 +410,21 @@ fn identify(st: tauri::State<'_, AppState>, key: String) {
     st.send(Cmd::Identify(key));
 }
 
+/// The newest ArkSense on GitHub. Nothing is fetched when checking is turned off.
+#[tauri::command(async)]
+fn update_check(st: tauri::State<'_, AppState>, force: Option<bool>) -> updates::UpdateInfo {
+    let on = st.cfg.lock().map(|c| c.check_updates).unwrap_or(true);
+    if !on || st.demo {
+        return updates::UpdateInfo { current: env!("CARGO_PKG_VERSION").into(), ..Default::default() };
+    }
+    updates::check(force.unwrap_or(false))
+}
+
+#[tauri::command(async)]
+fn open_release(url: String) -> Result<(), String> {
+    updates::open_page(&url).map_err(|e| format!("{e:#}"))
+}
+
 #[tauri::command(async)]
 fn rescan(st: tauri::State<'_, AppState>) {
     st.send(Cmd::Rescan);
@@ -557,7 +573,7 @@ fn place_overlay(app: &tauri::AppHandle, w: &tauri::WebviewWindow) {
 #[tauri::command(async)]
 fn mouse_find(st: tauri::State<'_, AppState>) -> Option<arklight_devices::sharkmouse::Found> {
     if st.demo {
-        return Some(arklight_devices::sharkmouse::Found { name: "Attack Shark R1 (demo)".into(), wired: false });
+        return Some(arklight_devices::sharkmouse::Found { name: "Attack Shark R1 (demo)".into(), wired: false, receiver_shared: false });
     }
     let api = arklight_devices::hidapi::HidApi::new().ok()?;
     arklight_devices::sharkmouse::find(&api)
@@ -778,6 +794,8 @@ fn main() {
             display_preview,
             displays_rescan,
             asus_usb_report,
+            update_check,
+            open_release,
             quit
         ])
         .setup(move |app| {
